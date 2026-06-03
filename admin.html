@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Admin — Copa do Mundo de Vendas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#009c3b;--a:#ffdf00;--b:#002776;--vd:#007a2e;--ad:#c9a800;--card:rgba(0,39,118,.55);--brd:rgba(255,223,0,.22);}
+html,body{height:100%;}
+body{font-family:'Barlow',sans-serif;background:#001433;color:#fff;font-size:14px;}
+
+/* CONFIG BANNER */
+.cfg-banner{background:rgba(200,100,0,.25);border:1px solid rgba(255,160,0,.4);border-radius:10px;padding:12px 14px;margin:12px;font-size:12px;line-height:1.6;}
+.cfg-banner strong{color:#ffb347;}
+.cfg-url{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;}
+.cfg-url input{flex:1;min-width:0;background:rgba(0,0,0,.5);border:1px solid rgba(255,160,0,.4);color:#fff;padding:6px 10px;border-radius:7px;font-size:12px;font-family:monospace;outline:none;}
+
+/* HERO */
+.hero{background:linear-gradient(140deg,#002776 0%,#004d1a 55%,#8a6800 100%);padding:18px 14px 12px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'⚙️';position:absolute;right:-16px;top:-8px;font-size:110px;opacity:.06;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:var(--a);text-shadow:2px 2px 0 var(--b);}
+.hero-sub{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.sync-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.sync-info{font-size:10px;color:rgba(255,255,255,.4);}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;}
+.dot-ok{background:#6effa0;}.dot-err{background:#ff7676;}.dot-sync{background:#ffdf00;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* TABS */
+.tabs{display:flex;background:rgba(0,0,0,.4);border-bottom:2px solid var(--v);overflow-x:auto;}
+.tab{flex:1;min-width:72px;padding:10px 4px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;cursor:pointer;color:rgba(255,255,255,.4);transition:all .2s;white-space:nowrap;}
+.tab.active{color:var(--a);background:rgba(0,156,59,.18);border-bottom:2px solid var(--a);margin-bottom:-2px;}
+
+.container{max-width:680px;margin:0 auto;padding:12px;}
+.panel{display:none;}.panel.active{display:block;}
+.sec{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--a);margin:14px 0 8px;border-bottom:1.5px solid var(--v);padding-bottom:3px;}
+
+/* FORMS */
+.fcard{background:var(--card);border:1px solid var(--brd);border-radius:10px;padding:13px;margin-bottom:12px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+.fg label{display:block;font-size:10px;color:var(--a);font-weight:600;margin-bottom:3px;letter-spacing:.8px;text-transform:uppercase;}
+.fg input,.fg select{width:100%;background:rgba(0,0,0,.5);border:1px solid rgba(255,223,0,.3);color:#fff;padding:7px 9px;border-radius:7px;font-size:13px;font-family:'Barlow',sans-serif;outline:none;transition:border .2s;}
+.fg input:focus,.fg select:focus{border-color:var(--a);}
+.fg select option{background:#001433;}
+.cb-row{display:flex;align-items:center;gap:7px;margin-top:5px;}
+.cb-row input[type=checkbox]{width:15px;height:15px;accent-color:var(--v);cursor:pointer;}
+.cb-row label{font-size:12px;color:rgba(255,255,255,.8);cursor:pointer;}
+.form-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap;}
+
+/* BUTTONS */
+.btn{padding:7px 16px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Barlow',sans-serif;border:none;transition:all .2s;}
+.btn-g{background:var(--v);color:#fff;}.btn-g:hover{background:var(--vd);}
+.btn-y{background:var(--a);color:var(--b);}.btn-y:hover{background:var(--ad);}
+.btn-r{background:rgba(200,40,40,.7);color:#fff;font-size:11px;padding:4px 9px;border-radius:6px;}.btn-r:hover{background:rgba(220,40,40,1);}
+.btn-sm{padding:5px 12px;font-size:11px;}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:#009c3b;color:#fff;padding:9px 16px;border-radius:9px;font-size:12px;font-weight:700;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;z-index:9999;max-width:280px;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* LOADER */
+.loader{display:flex;align-items:center;justify-content:center;padding:30px;gap:10px;color:rgba(255,255,255,.4);font-size:13px;}
+.spin{width:20px;height:20px;border:2px solid rgba(255,223,0,.3);border-top-color:var(--a);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* HIST */
+.hlist{background:rgba(0,0,0,.2);border:1px solid var(--brd);border-radius:9px;max-height:240px;overflow-y:auto;}
+.hitem{display:flex;gap:5px;align-items:center;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);font-size:11px;}
+.hitem:last-child{border-bottom:none;}
+.hname{font-weight:700;color:var(--a);min-width:62px;}
+.htags{flex:1;display:flex;flex-wrap:wrap;gap:3px;}
+.tag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:9px;font-weight:600;}
+.tg{background:rgba(0,156,59,.3);color:#7effa8;}
+.tb{background:rgba(0,87,216,.35);color:#8ab4f8;}
+.ta{background:rgba(255,223,0,.18);color:#ffdf00;}
+.htime{color:rgba(255,255,255,.3);min-width:36px;text-align:right;font-size:10px;}
+.empty{text-align:center;padding:18px;color:rgba(255,255,255,.3);font-size:12px;}
+
+/* RANKING */
+.rwrap{background:var(--card);border:1px solid var(--brd);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.rtbl{width:100%;border-collapse:collapse;}
+.rtbl th{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:1px;color:var(--a);text-align:left;padding:8px 7px;border-bottom:1.5px solid var(--v);background:rgba(0,0,0,.3);}
+.rtbl td{padding:7px 7px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.05);}
+.rtbl tr:hover td{background:rgba(255,223,0,.04);}
+.pos{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;font-weight:700;font-size:10px;}
+.p1{background:var(--a);color:var(--b);}.p2{background:#b0bec5;color:#000;}.p3{background:#cd7f32;color:#fff;}.pn{background:rgba(255,255,255,.1);color:#fff;}
+.pts-big{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--a);}
+
+/* METAS */
+.meta-card{background:var(--card);border:1px solid var(--brd);border-radius:9px;padding:10px;}
+.meta-nome{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--a);}
+.meta-val{font-size:18px;font-weight:700;}
+.prog{height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-top:5px;}
+.prog-bar{height:100%;border-radius:4px;transition:width .5s;}
+
+/* REGRAS */
+.rbox{background:rgba(0,0,0,.3);border-left:3px solid var(--a);border-radius:6px;padding:10px 12px;margin-bottom:8px;font-size:11px;color:rgba(255,255,255,.8);line-height:1.7;}
+.rbox strong{color:var(--a);}
+
+.footer{text-align:center;padding:10px;font-size:9px;color:rgba(255,255,255,.2);}
+.flag{display:flex;height:3px;border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.f1{flex:1;background:#009c3b;}.f2{flex:1;background:#ffdf00;}.f3{flex:1;background:#002776;}
+
+@media(max-width:480px){
+  .fg3{grid-template-columns:1fr 1fr;}
+  .fg2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- CONFIG BANNER (aparece só quando URL não configurada) -->
+<div class="cfg-banner" id="cfg-banner">
+  <strong>⚙️ Configure o backend (apenas 1 vez):</strong><br>
+  Cole abaixo a URL do seu Google Apps Script Web App:<br>
+  <div class="cfg-url">
+    <input type="text" id="cfg-url-input" placeholder="https://script.google.com/macros/s/SEU_ID/exec"/>
+    <button class="btn btn-y" onclick="salvarUrl()">Salvar</button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-title">⚙️ Painel Admin</div>
+  <div class="hero-sub">Copa do Mundo de Vendas 🇧🇷</div>
+  <div class="sync-row">
+    <span class="sync-info" id="sync-status"><span class="dot dot-sync"></span>Conectando...</span>
+    <button class="btn btn-outline btn-sm" onclick="recarregar()">🔄 Atualizar</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="tab('ranking')">🏆 Ranking</div>
+  <div class="tab" onclick="tab('venda')">📅 Venda</div>
+  <div class="tab" onclick="tab('semana')">📊 Semana</div>
+  <div class="tab" onclick="tab('metas')">🎯 Metas</div>
+  <div class="tab" onclick="tab('regras')">📋 Regras</div>
+</div>
+
+<!-- RANKING -->
+<div class="panel active" id="panel-ranking">
+<div class="container">
+  <div id="rank-loader" class="loader"><div class="spin"></div>Carregando...</div>
+  <div id="rank-content" style="display:none">
+    <div class="sec">🏅 Classificação Geral</div>
+    <div class="rwrap"><table class="rtbl">
+      <thead><tr><th>Pos</th><th>Vendedora</th><th>Pts</th><th>%Meta</th><th>Novos</th><th>Const</th><th>Breakdown</th></tr></thead>
+      <tbody id="rank-body"></tbody>
+    </table></div>
+    <div class="sec">📈 Progresso das Metas</div>
+    <div id="metas-prog" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"></div>
+  </div>
+</div>
+</div>
+
+<!-- VENDA DO DIA -->
+<div class="panel" id="panel-venda">
+<div class="container">
+  <div class="sec">📅 Registrar Venda do Dia</div>
+  <div class="fcard">
+    <div class="fg3" style="margin-bottom:9px">
+      <div class="fg"><label>Vendedora</label>
+        <select id="vd-v"><option value="">Selecione...</option>
+          <option>Quelem</option><option>Karina</option><option>Flavia</option>
+          <option>Isabella</option><option>Veronica</option><option>Soll</option>
+        </select></div>
+      <div class="fg"><label>Data</label><input type="date" id="vd-data"/></div>
+      <div class="fg"><label>Cód. Cliente</label><input type="text" id="vd-cod" placeholder="Ex: CLI-001"/></div>
+    </div>
+    <div class="fg2">
+      <div class="fg"><label>Valor (R$)</label><input type="number" id="vd-valor" placeholder="0,00" min="0" step="0.01"/></div>
+      <div class="fg" style="display:flex;flex-direction:column;justify-content:flex-end">
+        <div class="cb-row"><input type="checkbox" id="vd-novo"/><label for="vd-novo">⭐ Cliente Novo</label></div>
+      </div>
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-g" id="btn-venda" onclick="lancarVenda()">⚽ Registrar</button>
+    </div>
+  </div>
+
+  <div class="sec">📋 Histórico de Vendas</div>
+  <div style="display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap">
+    <select id="filtro-v" style="background:rgba(0,0,0,.4);border:1px solid var(--brd);color:#fff;padding:5px 9px;border-radius:7px;font-size:11px;">
+      <option value="">Todas</option><option>Quelem</option><option>Karina</option><option>Flavia</option>
+      <option>Isabella</option><option>Veronica</option><option>Soll</option>
+    </select>
+    <button class="btn btn-outline btn-sm" onclick="renderHistVendas()">🔍 Filtrar</button>
+  </div>
+  <div class="hlist" id="hist-vendas"><div class="empty">Carregando...</div></div>
+</div>
+</div>
+
+<!-- SEMANA -->
+<div class="panel" id="panel-semana">
+<div class="container">
+  <div class="sec">📊 Registrar Dados da Semana</div>
+  <div class="fcard">
+    <div class="fg2" style="margin-bottom:9px">
+      <div class="fg"><label>Vendedora</label>
+        <select id="sw-v"><option value="">Selecione...</option>
+          <option>Quelem</option><option>Karina</option><option>Flavia</option>
+          <option>Isabella</option><option>Veronica</option><option>Soll</option>
+        </select></div>
+      <div class="fg"><label>Semana</label>
+        <select id="sw-sem"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option></select>
+      </div>
+    </div>
+    <div style="background:rgba(0,0,0,.2);border-radius:8px;padding:10px;">
+      <div class="cb-row" style="margin-bottom:7px"><input type="checkbox" id="sw-todos"/><label for="sw-todos">✅ Vendeu TODOS os dias da semana</label></div>
+      <div style="font-size:10px;color:var(--a);font-weight:600;letter-spacing:.8px;margin:8px 0 5px;text-transform:uppercase;">Bônus Especiais</div>
+      <div class="cb-row" style="margin-bottom:5px"><input type="checkbox" id="sw-meta20"/><label for="sw-meta20">⚡ Meta batida até dia 20 (+50 pts)</label></div>
+      <div class="cb-row"><input type="checkbox" id="sw-novodia"/><label for="sw-novodia">⚡ Cliente novo + todos os dias (+30 pts)</label></div>
+    </div>
+    <div class="form-footer">
+      <button class="btn btn-g" id="btn-semana" onclick="lancarSemana()">💾 Salvar Semana</button>
+    </div>
+  </div>
+
+  <div class="sec">📋 Histórico por Semana</div>
+  <div class="hlist" id="hist-semanas"><div class="empty">Carregando...</div></div>
+</div>
+</div>
+
+<!-- METAS -->
+<div class="panel" id="panel-metas">
+<div class="container">
+  <div class="sec">🎯 Definir Metas (R$)</div>
+  <div class="fcard">
+    <div class="fg2" id="metas-inputs"></div>
+    <div class="form-footer">
+      <button class="btn btn-y" id="btn-metas" onclick="salvarMetas()">💾 Salvar Metas</button>
+    </div>
+  </div>
+  <div style="text-align:right;margin-top:6px">
+    <button class="btn btn-r" onclick="if(confirm('APAGAR TODOS OS DADOS? Não pode desfazer!'))resetarTudo()">🗑 Resetar tudo</button>
+  </div>
+</div>
+</div>
+
+<!-- REGRAS -->
+<div class="panel" id="panel-regras">
+<div class="container">
+  <div class="sec">📋 Sistema de Pontuação</div>
+  <div class="rbox"><strong>1. % da Meta (Critério Principal)</strong><br>
+    80%→80pts | 90%→100pts | 100%→140pts | 110%→180pts | 120%→230pts | 130%+→300pts</div>
+  <div class="rbox"><strong>2. Clientes Novos</strong><br>Cada cliente novo válido = +20 pts</div>
+  <div class="rbox"><strong>3. Constância</strong><br>Todos os dias na semana = +25 pts | Mês inteiro = +80 pts</div>
+  <div class="rbox" style="border-color:#6effa0"><strong>⚡ Bônus</strong><br>Meta até dia 20: +50 pts | Novo + todos os dias: +30 pts</div>
+  <div class="rbox" style="border-color:#8ab4f8"><strong>🏅 Prêmio Performance</strong><br>2 dos 3 critérios (meta + novos + constância) = prêmio!<br><strong>🏆 Campeão:</strong> maior pontuação geral.</div>
+</div>
+</div>
+
+<div class="footer"><div class="flag"><div class="f1"></div><div class="f2"></div><div class="f3"></div></div>🇧🇷 COPA DO MUNDO DE VENDAS — ADMIN</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const VENDEDORAS=['Quelem','Karina','Flavia','Isabella','Veronica','Soll'];
+const MEDALS=['🥇','🥈','🥉'];
+const URL_KEY='copa_script_url';
+
+let DB={metas:Object.fromEntries(VENDEDORAS.map(v=>[v,0])),vendas:[],semanas:[]};
+let SCRIPT_URL='';
+
+// ── URL CONFIG ──
+function getUrl(){return localStorage.getItem(URL_KEY)||'';}
+function salvarUrl(){
+  const u=document.getElementById('cfg-url-input').value.trim();
+  if(!u){toast('Cole a URL do Apps Script!','#c23b22');return;}
+  localStorage.setItem(URL_KEY,u); SCRIPT_URL=u;
+  document.getElementById('cfg-banner').style.display='none';
+  toast('✅ URL salva!'); recarregar();
+}
+
+// ── PONTUAÇÃO ──
+function ptsPorMeta(p){const r=[[130,300],[120,230],[110,180],[100,140],[90,100],[80,80],[0,0]];for(const[m,pts]of r)if(p>=m)return pts;return 0;}
+function calcular(v,d){
+  const meta=d.metas[v]||0;
+  const vv=d.vendas.filter(x=>x.vendedora===v);
+  const sv=d.semanas.filter(x=>x.vendedora===v);
+  const totalVenda=vv.reduce((s,x)=>s+x.valor,0);
+  const totalNovos=vv.filter(x=>x.clienteNovo).length;
+  const pct=meta>0?(totalVenda/meta)*100:0;
+  const semC=sv.filter(x=>x.vendiaTodos).length;
+  const ptsMeta=ptsPorMeta(pct);
+  const ptsNovos=totalNovos*20;
+  const ptsConst=semC>=4?80:semC*25;
+  const temMeta20=sv.some(x=>x.bonusMeta20);
+  const temNovoDia=sv.some(x=>x.bonusNovoDia);
+  const ptsBon=(temMeta20?50:0)+(temNovoDia?30:0);
+  const total=ptsMeta+ptsNovos+ptsConst+ptsBon;
+  let crit=0; if(pct>=100)crit++; if(totalNovos>0)crit++; if(semC>=4)crit++;
+  return{v,meta,totalVenda,totalNovos,pct,semC,ptsMeta,ptsNovos,ptsConst,ptsBon,total,crit};
+}
+function ranking(d){return VENDEDORAS.map(v=>calcular(v,d)).sort((a,b)=>b.total-a.total||b.pct-a.pct||b.totalNovos-a.totalNovos);}
+function fmt(v){return 'R\u00a0'+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+// ── API ──
+async function apiGet(){
+  if(!SCRIPT_URL)return null;
+  try{const r=await fetch(SCRIPT_URL+'?action=getData',{method:'GET'});const j=await r.json();if(j.ok)return j;}catch(e){}return null;
+}
+async function apiPost(action,payload){
+  if(!SCRIPT_URL){toast('Configure a URL do Apps Script!','#c23b22');return false;}
+  try{
+    const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,payload})});
+    const j=await r.json(); return j.ok;
+  }catch(e){return false;}
+}
+
+// ── SYNC STATUS ──
+function setStatus(s,msg){
+  const el=document.getElementById('sync-status');
+  const dots={ok:'dot-ok',err:'dot-err',sync:'dot-sync'};
+  el.innerHTML=`<span class="dot ${dots[s]}"></span>${msg}`;
+}
+
+// ── TABS ──
+function tab(id){
+  const ids=['ranking','venda','semana','metas','regras'];
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',ids[i]===id));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(id==='ranking'){renderRanking();renderMetasProg();}
+  if(id==='venda')renderHistVendas();
+  if(id==='semana')renderHistSemanas();
+  if(id==='metas')renderMetasInputs();
+}
+
+// ── TOAST ──
+function toast(msg,cor='#009c3b'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.background=cor;
+  el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ── RECARREGAR ──
+async function recarregar(){
+  setStatus('sync','Sincronizando...');
+  const data=await apiGet();
+  if(data){DB=data;setStatus('ok','Sincronizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));}
+  else setStatus('err','Sem conexão — verifique a URL');
+  renderRanking(); renderMetasProg(); renderHistVendas(); renderHistSemanas(); renderMetasInputs();
+}
+
+// ── LANÇAR VENDA ──
+async function lancarVenda(){
+  const v=document.getElementById('vd-v').value;
+  const data=document.getElementById('vd-data').value;
+  const cod=document.getElementById('vd-cod').value.trim();
+  const valor=parseFloat(document.getElementById('vd-valor').value)||0;
+  const novo=document.getElementById('vd-novo').checked;
+  if(!v){toast('Selecione a vendedora!','#c23b22');return;}
+  if(!data){toast('Informe a data!','#c23b22');return;}
+  if(!cod){toast('Informe o código do cliente!','#c23b22');return;}
+  if(valor<=0){toast('Informe um valor válido!','#c23b22');return;}
+  const btn=document.getElementById('btn-venda');
+  btn.disabled=true;btn.textContent='Salvando...';
+  const payload={id:Date.now(),vendedora:v,data,codCliente:cod,valor,clienteNovo:novo,ts:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+  const ok=await apiPost('addVenda',payload);
+  btn.disabled=false;btn.textContent='⚽ Registrar';
+  if(ok){
+    DB.vendas.push(payload);
+    document.getElementById('vd-valor').value='';
+    document.getElementById('vd-cod').value='';
+    document.getElementById('vd-novo').checked=false;
+    toast(`✅ Venda de ${fmt(valor)} registrada!`);
+    renderHistVendas(); renderRanking(); renderMetasProg();
+  } else toast('Erro ao salvar. Verifique a conexão.','#c23b22');
+}
+
+// ── REMOVER VENDA ──
+async function removerVenda(id){
+  const ok=await apiPost('removeVenda',{id});
+  if(ok){DB.vendas=DB.vendas.filter(v=>v.id!==id);toast('Venda removida.','#555');renderHistVendas();renderRanking();renderMetasProg();}
+  else toast('Erro ao remover.','#c23b22');
+}
+
+// ── LANÇAR SEMANA ──
+async function lancarSemana(){
+  const v=document.getElementById('sw-v').value;
+  const sem=document.getElementById('sw-sem').value;
+  const todos=document.getElementById('sw-todos').checked;
+  const meta20=document.getElementById('sw-meta20').checked;
+  const novodia=document.getElementById('sw-novodia').checked;
+  if(!v){toast('Selecione a vendedora!','#c23b22');return;}
+  const btn=document.getElementById('btn-semana');
+  btn.disabled=true;btn.textContent='Salvando...';
+  const payload={id:Date.now(),vendedora:v,semana:sem,vendiaTodos:todos,bonusMeta20:meta20,bonusNovoDia:novodia,ts:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+  const ok=await apiPost('addSemana',payload);
+  btn.disabled=false;btn.textContent='💾 Salvar Semana';
+  if(ok){
+    DB.semanas=DB.semanas.filter(s=>!(s.vendedora===v&&s.semana===sem));
+    DB.semanas.push(payload);
+    document.getElementById('sw-todos').checked=false;
+    document.getElementById('sw-meta20').checked=false;
+    document.getElementById('sw-novodia').checked=false;
+    toast(`✅ Semana ${sem} de ${v} salva!`);
+    renderHistSemanas(); renderRanking();
+  } else toast('Erro ao salvar.','#c23b22');
+}
+
+// ── REMOVER SEMANA ──
+async function removerSemana(id){
+  const ok=await apiPost('removeSemana',{id});
+  if(ok){DB.semanas=DB.semanas.filter(s=>s.id!==id);toast('Semana removida.','#555');renderHistSemanas();renderRanking();}
+  else toast('Erro ao remover.','#c23b22');
+}
+
+// ── METAS ──
+function renderMetasInputs(){
+  document.getElementById('metas-inputs').innerHTML=VENDEDORAS.map(v=>`
+    <div class="fg"><label>${v}</label>
+      <input type="number" id="meta-${v}" value="${DB.metas[v]||''}" placeholder="Meta R$" min="0" step="100"/>
+    </div>`).join('');
+}
+async function salvarMetas(){
+  const metas={};
+  VENDEDORAS.forEach(v=>{const el=document.getElementById('meta-'+v);metas[v]=parseFloat(el?.value)||0;});
+  const btn=document.getElementById('btn-metas');
+  btn.disabled=true;btn.textContent='Salvando...';
+  const ok=await apiPost('saveMetas',{metas});
+  btn.disabled=false;btn.textContent='💾 Salvar Metas';
+  if(ok){DB.metas=metas;toast('💾 Metas salvas!');renderRanking();renderMetasProg();}
+  else toast('Erro ao salvar.','#c23b22');
+}
+async function resetarTudo(){
+  const ok=await apiPost('resetAll',{});
+  if(ok){DB={metas:Object.fromEntries(VENDEDORAS.map(v=>[v,0])),vendas:[],semanas:[]};toast('Dados resetados.','#555');recarregar();}
+}
+
+// ── RENDER RANKING ──
+function renderRanking(){
+  const loader=document.getElementById('rank-loader');
+  const content=document.getElementById('rank-content');
+  loader.style.display='none'; content.style.display='block';
+  const rank=ranking(DB);
+  document.getElementById('rank-body').innerHTML=rank.map((s,i)=>{
+    const pc=i<3?`p${i+1}`:'pn';
+    const tags=[];
+    if(s.ptsMeta>0)tags.push(`<span class="tag tg">Meta+${s.ptsMeta}</span>`);
+    if(s.ptsNovos>0)tags.push(`<span class="tag tb">Nov+${s.ptsNovos}</span>`);
+    if(s.ptsConst>0)tags.push(`<span class="tag ta">Con+${s.ptsConst}</span>`);
+    if(s.ptsBon>0)tags.push(`<span class="tag tg">Bôn+${s.ptsBon}</span>`);
+    return`<tr>
+      <td><span class="pos ${pc}">${i+1}</span></td>
+      <td style="font-weight:700">${s.v}${s.crit>=2?' 🎁':''}</td>
+      <td><span class="pts-big">${s.total}</span></td>
+      <td style="color:${s.pct>=100?'#6effa0':s.pct>=80?'#ffdf00':'rgba(255,255,255,.6)'}">${s.pct.toFixed(1)}%</td>
+      <td>${s.totalNovos}</td>
+      <td>${s.semC}/4</td>
+      <td>${tags.join('')}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── RENDER METAS PROGRESS ──
+function renderMetasProg(){
+  const rank=ranking(DB);
+  document.getElementById('metas-prog').innerHTML=rank.map(s=>{
+    const bw=Math.min(100,s.pct);
+    const bc=s.pct>=100?'#009c3b':s.pct>=80?'#c9a800':'#c23b22';
+    const pc=s.pct>=100?'#6effa0':s.pct>=80?'#ffdf00':'#ff7676';
+    return`<div class="meta-card">
+      <div class="meta-nome">${s.v}</div>
+      <div class="meta-val">${fmt(s.totalVenda)}</div>
+      <div style="font-size:10px;color:${pc};margin-top:2px">${s.pct.toFixed(1)}% ${s.meta>0?'de '+fmt(s.meta):'— sem meta'}</div>
+      <div class="prog"><div class="prog-bar" style="width:${bw}%;background:${bc}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── RENDER HIST VENDAS ──
+function renderHistVendas(){
+  const f=document.getElementById('filtro-v')?.value||'';
+  let v=f?DB.vendas.filter(x=>x.vendedora===f):[...DB.vendas];
+  v.sort((a,b)=>b.id-a.id);
+  const el=document.getElementById('hist-vendas');
+  if(!v.length){el.innerHTML='<div class="empty">Nenhuma venda registrada.</div>';return;}
+  el.innerHTML=v.map(x=>`<div class="hitem">
+    <span class="hname">${x.vendedora}</span>
+    <div class="htags">
+      <span class="tag tb">${x.data}</span>
+      <span class="tag tb">${x.codCliente}</span>
+      <span class="tag tg">${fmt(x.valor)}</span>
+      ${x.clienteNovo?'<span class="tag ta">⭐ Novo</span>':''}
+    </div>
+    <span class="htime">${x.ts}</span>
+    <button class="btn btn-r" onclick="removerVenda(${x.id})">✕</button>
+  </div>`).join('');
+}
+
+// ── RENDER HIST SEMANAS ──
+function renderHistSemanas(){
+  const s=[...DB.semanas].sort((a,b)=>b.id-a.id);
+  const el=document.getElementById('hist-semanas');
+  if(!s.length){el.innerHTML='<div class="empty">Nenhuma semana registrada.</div>';return;}
+  el.innerHTML=s.map(x=>{
+    const tags=[`<span class="tag tb">Sem ${x.semana}</span>`];
+    if(x.vendiaTodos)tags.push('<span class="tag tg">✅ Todos os dias</span>');
+    if(x.bonusMeta20)tags.push('<span class="tag ta">⚡ Meta dia 20</span>');
+    if(x.bonusNovoDia)tags.push('<span class="tag ta">⚡ Novo+Dia</span>');
+    return`<div class="hitem">
+      <span class="hname">${x.vendedora}</span>
+      <div class="htags">${tags.join('')}</div>
+      <span class="htime">${x.ts}</span>
+      <button class="btn btn-r" onclick="removerSemana(${x.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── INIT ──
+SCRIPT_URL=getUrl();
+if(!SCRIPT_URL){document.getElementById('cfg-banner').style.display='block';setStatus('err','URL não configurada');}
+else{document.getElementById('cfg-banner').style.display='none';recarregar();}
+const hoje=new Date();
+document.getElementById('vd-data').value=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
+setInterval(recarregar,60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>🏆 Copa do Mundo de Vendas — Ranking</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--v:#009c3b;--a:#ffdf00;--b:#002776;--vd:#007a2e;--ad:#c9a800;--card:rgba(0,39,118,.55);--brd:rgba(255,223,0,.22);}
+html,body{height:100%;}
+body{font-family:'Barlow',sans-serif;background:#001433;color:#fff;font-size:14px;}
+
+/* CONFIG BANNER */
+.cfg-banner{background:rgba(200,100,0,.25);border:1px solid rgba(255,160,0,.4);border-radius:10px;padding:12px 14px;margin:12px;font-size:12px;line-height:1.6;display:none;}
+.cfg-banner strong{color:#ffb347;}
+.cfg-url{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;}
+.cfg-url input{flex:1;min-width:0;background:rgba(0,0,0,.5);border:1px solid rgba(255,160,0,.4);color:#fff;padding:6px 10px;border-radius:7px;font-size:12px;font-family:monospace;outline:none;}
+
+/* HERO */
+.hero{background:linear-gradient(140deg,#002776 0%,#004d1a 55%,#8a6800 100%);padding:22px 14px 16px;text-align:center;position:relative;overflow:hidden;}
+.hero::before{content:'🌍';position:absolute;right:-18px;top:-10px;font-size:140px;opacity:.07;line-height:1;}
+.hero::after{content:'🏆';position:absolute;left:-12px;bottom:-18px;font-size:120px;opacity:.07;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:4px;color:var(--a);text-shadow:2px 2px 0 var(--b);}
+.hero-sub{font-size:11px;color:rgba(255,255,255,.65);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.live-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(200,0,0,.85);color:#fff;font-size:10px;font-weight:700;padding:3px 12px;border-radius:20px;letter-spacing:1px;margin-top:9px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.atualizado{font-size:10px;color:rgba(255,255,255,.3);margin-top:5px;letter-spacing:.5px;}
+.sync-btn{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);font-size:11px;padding:3px 10px;border-radius:20px;cursor:pointer;margin-top:6px;font-family:'Barlow',sans-serif;transition:all .2s;}
+.sync-btn:hover{background:rgba(255,255,255,.14);color:#fff;}
+
+.container{max-width:680px;margin:0 auto;padding:12px;}
+.sec{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:var(--a);margin:16px 0 9px;border-bottom:1.5px solid var(--v);padding-bottom:3px;}
+
+/* LOADER */
+.loader{display:flex;align-items:center;justify-content:center;padding:40px;gap:10px;color:rgba(255,255,255,.4);font-size:13px;}
+.spin{width:22px;height:22px;border:2px solid rgba(255,223,0,.3);border-top-color:var(--a);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* PÓDIO */
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:18px;padding:0 6px;}
+.podio-item{flex:1;max-width:180px;text-align:center;}
+.podio-card{border-radius:12px 12px 0 0;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .2s;}
+.podio-card:hover{transform:translateY(-4px);}
+.podio-1{background:linear-gradient(160deg,#b8860b,#ffdf00);color:#002776;height:128px;}
+.podio-2{background:linear-gradient(160deg,#607d8b,#b0bec5);color:#111;height:96px;}
+.podio-3{background:linear-gradient(160deg,#7b3f00,#cd7f32);color:#fff;height:76px;}
+.podio-emoji{font-size:24px;line-height:1;}
+.podio-nome{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;margin-top:3px;}
+.podio-pts{font-size:22px;font-weight:700;line-height:1.1;}
+.podio-unit{font-size:9px;opacity:.7;letter-spacing:1px;text-transform:uppercase;}
+.podio-base{padding:4px;text-align:center;font-size:10px;border-radius:0 0 8px 8px;}
+.base-1{background:rgba(255,223,0,.15);color:var(--a);}
+.base-2{background:rgba(176,190,197,.1);color:#b0bec5;}
+.base-3{background:rgba(205,127,50,.15);color:#cd7f32;}
+
+/* RANKING TABLE */
+.rwrap{background:var(--card);border:1px solid var(--brd);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.rtbl{width:100%;border-collapse:collapse;}
+.rtbl th{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:1px;color:var(--a);text-align:left;padding:8px 7px;border-bottom:1.5px solid var(--v);background:rgba(0,0,0,.3);}
+.rtbl td{padding:8px 7px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.05);}
+.rtbl tr:last-child td{border-bottom:none;}
+.rtbl tr:hover td{background:rgba(255,223,0,.04);}
+.pos{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-weight:700;font-size:11px;}
+.p1{background:var(--a);color:var(--b);}.p2{background:#b0bec5;color:#000;}.p3{background:#cd7f32;color:#fff;}.pn{background:rgba(255,255,255,.1);color:#fff;}
+.pts-big{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--a);}
+.tag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:9px;font-weight:600;margin:1px;}
+.tg{background:rgba(0,156,59,.3);color:#7effa8;}
+.tb{background:rgba(0,87,216,.35);color:#8ab4f8;}
+.ta{background:rgba(255,223,0,.18);color:#ffdf00;}
+
+/* PROGRESSO METAS */
+.meta-row{background:var(--card);border:1px solid var(--brd);border-radius:9px;padding:11px 13px;margin-bottom:8px;}
+.meta-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.meta-nome{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;color:var(--a);}
+.meta-pct{font-size:13px;font-weight:700;}
+.meta-vals{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.4);margin-top:4px;}
+.prog{height:9px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:5px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* REGRAS BOX */
+.rbox{background:rgba(0,0,0,.3);border-left:3px solid var(--a);border-radius:6px;padding:10px 12px;margin-bottom:8px;font-size:11px;color:rgba(255,255,255,.8);line-height:1.7;}
+.rbox strong{color:var(--a);}
+
+/* EMPTY */
+.empty{text-align:center;padding:28px;color:rgba(255,255,255,.3);font-size:13px;}
+
+/* FOOTER */
+.footer{text-align:center;padding:12px;font-size:9px;color:rgba(255,255,255,.2);}
+.flag{display:flex;height:3px;border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.f1{flex:1;background:#009c3b;}.f2{flex:1;background:#ffdf00;}.f3{flex:1;background:#002776;}
+
+@media(max-width:480px){
+  .hero-title{font-size:30px;}
+  .podio{gap:5px;}
+  .podio-nome{font-size:14px;}
+  .podio-pts{font-size:18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Config banner (apenas se URL não salva) -->
+<div class="cfg-banner" id="cfg-banner">
+  <strong>⚙️ Cole a URL do Apps Script para ver o ranking:</strong>
+  <div class="cfg-url">
+    <input type="text" id="cfg-url-input" placeholder="https://script.google.com/macros/s/SEU_ID/exec"/>
+    <button onclick="salvarUrl()" style="background:var(--a);color:var(--b);border:none;padding:6px 14px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12px;">Salvar</button>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-title">🏆 Copa do Mundo de Vendas</div>
+  <div class="hero-sub">🇧🇷 Ranking Oficial — Parcial ao Vivo</div>
+  <div class="live-badge"><div class="live-dot"></div>AO VIVO</div>
+  <div class="atualizado" id="atualizado">Carregando...</div>
+  <br/>
+  <button class="sync-btn" onclick="recarregar()">🔄 Atualizar</button>
+</div>
+
+<div class="container">
+
+  <!-- LOADER -->
+  <div id="main-loader" class="loader"><div class="spin"></div>Buscando resultados...</div>
+
+  <!-- CONTEÚDO -->
+  <div id="main-content" style="display:none">
+
+    <div class="sec">🥇 Pódio</div>
+    <div class="podio" id="podio"></div>
+
+    <div class="sec">🏅 Classificação Completa</div>
+    <div class="rwrap">
+      <table class="rtbl">
+        <thead><tr>
+          <th>Pos</th><th>Vendedora</th><th>Pts</th><th>%Meta</th><th>Novos</th><th>Const.</th><th>Breakdown</th>
+        </tr></thead>
+        <tbody id="rank-body"></tbody>
+      </table>
+    </div>
+
+    <div class="sec">📈 Progresso das Metas</div>
+    <div id="meta-prog"></div>
+
+    <div class="sec">📋 Como ganhar pontos</div>
+    <div class="rbox"><strong>% da Meta:</strong> 80%→80pts | 90%→100pts | 100%→140pts | 110%→180pts | 120%→230pts | 130%+→300pts</div>
+    <div class="rbox"><strong>Clientes Novos:</strong> +20 pts por cliente novo válido</div>
+    <div class="rbox"><strong>Constância:</strong> +25 pts/semana completa | +80 pts mês inteiro</div>
+    <div class="rbox" style="border-color:#6effa0"><strong>⚡ Bônus:</strong> Meta até dia 20 → +50 pts | Novo + todos os dias → +30 pts</div>
+    <div class="rbox" style="border-color:#8ab4f8"><strong>🎁 Prêmio Performance:</strong> Bater 2 dos 3 critérios (meta + novos + constância)<br><strong>🏆 Campeão:</strong> Maior pontuação geral vence a Copa!</div>
+
+  </div><!-- /main-content -->
+
+</div><!-- /container -->
+
+<div class="footer"><div class="flag"><div class="f1"></div><div class="f2"></div><div class="f3"></div></div>🇧🇷 COPA DO MUNDO DE VENDAS — RANKING PÚBLICO</div>
+
+<script>
+const VENDEDORAS=['Quelem','Karina','Flavia','Isabella','Veronica','Soll'];
+const MEDALS=['🥇','🥈','🥉'];
+const URL_KEY='copa_script_url';
+let DB={metas:Object.fromEntries(VENDEDORAS.map(v=>[v,0])),vendas:[],semanas:[]};
+
+// ── URL CONFIG ──
+function getUrl(){return localStorage.getItem(URL_KEY)||'';}
+function salvarUrl(){
+  const u=document.getElementById('cfg-url-input').value.trim();
+  if(!u)return;
+  localStorage.setItem(URL_KEY,u);
+  document.getElementById('cfg-banner').style.display='none';
+  recarregar();
+}
+
+// ── PONTUAÇÃO ──
+function ptsPorMeta(p){
+  const r=[[130,300],[120,230],[110,180],[100,140],[90,100],[80,80],[0,0]];
+  for(const[m,pts]of r)if(p>=m)return pts;
+  return 0;
+}
+function calcular(v,d){
+  const meta=d.metas[v]||0;
+  const vv=d.vendas.filter(x=>x.vendedora===v);
+  const sv=d.semanas.filter(x=>x.vendedora===v);
+  const totalVenda=vv.reduce((s,x)=>s+x.valor,0);
+  const totalNovos=vv.filter(x=>x.clienteNovo).length;
+  const pct=meta>0?(totalVenda/meta)*100:0;
+  const semC=sv.filter(x=>x.vendiaTodos).length;
+  const ptsMeta=ptsPorMeta(pct);
+  const ptsNovos=totalNovos*20;
+  const ptsConst=semC>=4?80:semC*25;
+  const temMeta20=sv.some(x=>x.bonusMeta20);
+  const temNovoDia=sv.some(x=>x.bonusNovoDia);
+  const ptsBon=(temMeta20?50:0)+(temNovoDia?30:0);
+  const total=ptsMeta+ptsNovos+ptsConst+ptsBon;
+  let crit=0;if(pct>=100)crit++;if(totalNovos>0)crit++;if(semC>=4)crit++;
+  return{v,meta,totalVenda,totalNovos,pct,semC,ptsMeta,ptsNovos,ptsConst,ptsBon,total,crit};
+}
+function rankingCompleto(d){
+  return VENDEDORAS.map(v=>calcular(v,d)).sort((a,b)=>b.total-a.total||b.pct-a.pct||b.totalNovos-a.totalNovos);
+}
+function fmt(v){return 'R\u00a0'+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+// ── API GET ──
+async function apiGet(){
+  const url=getUrl();
+  if(!url)return null;
+  try{
+    const r=await fetch(url+'?action=getData',{method:'GET'});
+    const j=await r.json();
+    if(j.ok)return j;
+  }catch(e){}
+  return null;
+}
+
+// ── RECARREGAR ──
+async function recarregar(){
+  document.getElementById('atualizado').textContent='Atualizando...';
+  const data=await apiGet();
+  if(data){
+    DB=data;
+    document.getElementById('atualizado').textContent='Atualizado: '+new Date().toLocaleString('pt-BR',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+    document.getElementById('main-loader').style.display='none';
+    document.getElementById('main-content').style.display='block';
+    renderTudo();
+  } else {
+    document.getElementById('atualizado').textContent='Erro ao carregar — tente novamente';
+    document.getElementById('main-loader').innerHTML='<div style="text-align:center;color:rgba(255,100,100,.7);padding:30px">⚠️ Não foi possível conectar.<br><br><button onclick="recarregar()" style="background:var(--a);color:var(--b);border:none;padding:7px 16px;border-radius:7px;font-weight:700;cursor:pointer;font-size:12px;">Tentar novamente</button></div>';
+  }
+}
+
+// ── RENDER TUDO ──
+function renderTudo(){
+  const rank=rankingCompleto(DB);
+  renderPodio(rank);
+  renderTabela(rank);
+  renderMetas(rank);
+}
+
+// ── PÓDIO ──
+function renderPodio(rank){
+  const el=document.getElementById('podio');
+  if(!rank.some(r=>r.total>0)){
+    el.innerHTML='<div class="empty" style="width:100%">Aguardando primeiros resultados...</div>';
+    return;
+  }
+  // Ordem visual: 2º | 1º | 3º
+  const ordem=[1,0,2];
+  const cardClass=['podio-2','podio-1','podio-3'];
+  const baseClass=['base-2','base-1','base-3'];
+  const emojis=['🥈','🥇','🥉'];
+  el.innerHTML=ordem.map((idx,vi)=>{
+    const s=rank[idx];
+    if(!s)return'';
+    return`<div class="podio-item">
+      <div class="podio-card ${cardClass[vi]}">
+        <div class="podio-emoji">${emojis[vi]}</div>
+        <div class="podio-nome">${s.v}</div>
+        <div class="podio-pts">${s.total}</div>
+        <div class="podio-unit">pontos</div>
+      </div>
+      <div class="podio-base ${baseClass[vi]}">${s.pct.toFixed(0)}% da meta</div>
+    </div>`;
+  }).join('');
+}
+
+// ── TABELA ──
+function renderTabela(rank){
+  const rb=document.getElementById('rank-body');
+  if(!rank.some(r=>r.total>0)){
+    rb.innerHTML='<tr><td colspan="7"><div class="empty">Nenhum resultado ainda.</div></td></tr>';
+    return;
+  }
+  rb.innerHTML=rank.map((s,i)=>{
+    const pc=i<3?`p${i+1}`:'pn';
+    const tags=[];
+    if(s.ptsMeta>0)tags.push(`<span class="tag tg">Meta +${s.ptsMeta}</span>`);
+    if(s.ptsNovos>0)tags.push(`<span class="tag tb">Novos +${s.ptsNovos}</span>`);
+    if(s.ptsConst>0)tags.push(`<span class="tag ta">Const +${s.ptsConst}</span>`);
+    if(s.ptsBon>0)tags.push(`<span class="tag tg">Bônus +${s.ptsBon}</span>`);
+    const perf=s.crit>=2?'🎁':'';
+    return`<tr>
+      <td><span class="pos ${pc}">${i+1}</span></td>
+      <td style="font-weight:700">${s.v} ${perf}</td>
+      <td><span class="pts-big">${s.total}</span></td>
+      <td style="color:${s.pct>=100?'#6effa0':s.pct>=80?'#ffdf00':'rgba(255,255,255,.6)'}">${s.pct.toFixed(1)}%</td>
+      <td style="color:rgba(255,255,255,.75)">${s.totalNovos}</td>
+      <td style="color:rgba(255,255,255,.6)">${s.semC}/4</td>
+      <td>${tags.join('')}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── METAS PROGRESS ──
+function renderMetas(rank){
+  document.getElementById('meta-prog').innerHTML=rank.map(s=>{
+    const bw=Math.min(100,s.pct);
+    const bc=s.pct>=100?'#009c3b':s.pct>=80?'#c9a800':'#c23b22';
+    const pc=s.pct>=100?'#6effa0':s.pct>=80?'#ffdf00':'#ff7676';
+    return`<div class="meta-row">
+      <div class="meta-header">
+        <span class="meta-nome">${s.v}</span>
+        <span class="meta-pct" style="color:${pc}">${s.pct.toFixed(1)}%</span>
+      </div>
+      <div class="prog"><div class="prog-bar" style="width:${bw}%;background:${bc}"></div></div>
+      <div class="meta-vals">
+        <span>Vendido: ${fmt(s.totalVenda)}</span>
+        <span>Meta: ${s.meta>0?fmt(s.meta):'não definida'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── INIT ──
+const url=getUrl();
+if(!url){
+  document.getElementById('cfg-banner').style.display='block';
+  document.getElementById('main-loader').style.display='none';
+  document.getElementById('main-content').style.display='none';
+} else {
+  recarregar();
+  // Auto-refresh a cada 60s
+  setInterval(recarregar,60000);
+}
+
+// Atualiza se admin salvar no mesmo browser
+window.addEventListener('storage',e=>{if(e.key==='copa_updated')recarregar();});
+</script>
+</body>
+</html>
